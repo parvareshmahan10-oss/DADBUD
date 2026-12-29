@@ -361,64 +361,70 @@ window.ZARIN = (function () {
   var deadbug = function () { return ex('deadbug', 'Dead Bug', 'میان‌تنه', { type: 'reps', sets: 2, min: 10, max: 20, rest: 60, tempo: '', sec: 'core' }); };
   var birddog = function () { return ex('birddog', 'Bird Dog', 'میان‌تنه', { type: 'reps', sets: 2, min: 10, max: 20, rest: 60, tempo: '', sec: 'core' }); };
   var crunch = function () { return ex('ballcrunch', 'کرانچ روی جیم‌بال', 'میان‌تنه', { type: 'reps', sets: 3, min: 10, max: 20, rest: 60, tempo: '', sec: 'core', note: 'فقط تا جایی که کمر درد نگیرد؛ کم‌کم با صفحه سنگین شود' }); };
-  var backext = function () { return ex('backext', 'فیله کمر روی میز 45 درجه', 'کمر', { type: 'reps', sets: 3, min: 12, max: 15, rest: 60, tempo: '2:0:2:0', sec: 'core', isNew: true, note: 'وزن بدن، آرام و با کمر صاف. اگر درد به پا تیر کشید قطع کن' }); };
-  var sideplank = function () { return ex('sideplank', 'پلانک پهلو', 'میان‌تنه', { type: 'time', sets: 2, min: 30, max: 45, rest: 45, tempo: '', sec: 'core', isNew: true, note: 'هر طرف' }); };
+  var backext = function () { return ex('backext', 'فیله کمر روی میز 45 درجه', 'کمر', { type: 'reps', sets: 3, min: 12, max: 15, rest: 60, tempo: '2:0:2:0', sec: 'core', note: 'وزن بدن، آرام و با کمر صاف. اگر درد به پا تیر کشید قطع کن' }); };
+  var sideplank = function () { return ex('sideplank', 'پلانک پهلو', 'میان‌تنه', { type: 'time', sets: 2, min: 45, max: 60, rest: 45, tempo: '', sec: 'core', note: 'هر طرف. اگر 60 ثانیه راحت شد، پای بالایی را بالا نگه دار' }); };
   var childpose = function () { return ex('childpose', "Child's Pose", 'سرد کردن', { type: 'time', sets: 3, min: 20, max: 20, rest: 10, tempo: '', sec: 'cool', note: 'شدت متوسط' }); };
   var zone2 = function () { return ex('zone2', 'هوازی زون 2', 'هوازی', { type: 'time', sets: 1, min: 1500, max: 1800, rest: 0, tempo: '', sec: 'main', note: 'پیاده‌روی شیب‌دار یا دوچرخه. ضربان 120 تا 135، در حدی که بتوانی جمله کامل بگویی' }); };
 
+  var bike = function () { return ex('bike', 'دوچرخه', 'گرم کردن', { type: 'time', sets: 1, min: 300, max: 300, rest: 0, tempo: '', sec: 'warm', note: 'سرعت متوسط' }); };
+  var butterfly = function () { return ex('butterflystretch', 'Butterfly Stretch', 'سرد کردن', { type: 'time', sets: 3, min: 20, max: 20, rest: 10, tempo: '', sec: 'cool', note: 'شدت متوسط' }); };
+  var zone2after = function (min, max, note) { return ex('zone2', 'هوازی زون 2', 'هوازی', { type: 'time', sets: 1, min: min, max: max, rest: 0, tempo: '', sec: 'cardio', note: note }); };
+
+  /* Split by gym floor: every session stays on one floor.
+     Second floor: chest, shoulders, arms, abs. First floor: cardio, legs, back. */
   var program = {
-    v: 1,
+    v: 2,
     days: [
-      { id: 'mon', title: 'دوشنبه', focus: 'سینه، پشت، میان‌تنه', weekday: 1, items: [
-        treadmill(), rotator(),
-        ex('inclinepress', 'پرس بالاسینه دستگاه', 'سینه', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-0', ref: '35 کیلو' }),
-        ex('latwide', 'لت سیمکش دست باز', 'پشت', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-0', ref: '50 کیلو' }),
+      { id: 'f2a', title: 'دوشنبه', place: 'طبقه دوم', focus: 'سینه، سرشانه، بازو، شکم', weekday: 1, items: [
+        rotator(),
+        ex('inclinepress', 'پرس بالاسینه دستگاه', 'سینه', { sets: 5, warm: 2, rest: 120, rir: '6-6-3-2-0', ref: '35 کیلو', note: 'ست اول خیلی سبک، به‌جای تردمیل' }),
         ex('pecdeck', 'قفسه سینه دستگاه (باترفلای)', 'سینه', { rir: '3-2-0', ref: '50 کیلو' }),
-        ex('rowclose', 'قایقی دستگاه H دست جمع موازی', 'پشت', { rest: 120, rir: '3-2-0' }),
+        ex('cablefly', 'قفسه سینه سیمکش ایستاده', 'سینه', { rir: '3-2-0', ref: '25 کیلو' }),
+        ex('machinelateral', 'نشر جانب دستگاه', 'سرشانه', { rir: '3-2-0', ref: '40 کیلو' }),
         ex('revpecdeck', 'باترفلای معکوس', 'سرشانه', { rir: '3-2-0', tempo: '2:0:1:1', note: '1 ثانیه مکث در انقباض' }),
-        ex('latraise', 'نشر جانب دمبل یا سیمکش', 'سرشانه', { min: 10, rir: '3-2-0', isNew: true }),
-        ex('yraise', 'نشر Y دمر روی میز بالاسینه', 'سرشانه', { sets: 2, min: 10, rir: '2-0', note: 'با دمبل' }),
-        backext(), deadbug(), birddog(), crunch(), childpose()
+        ex('preacher', 'جلو بازو لاری دستگاه', 'جلو بازو', { sets: 4, warm: 1, rir: '6-3-2-0', ref: '40 کیلو' }),
+        ex('pushdown', 'پشت بازو سیمکش با میله', 'پشت بازو', { rir: '3-2-0', ref: '40 کیلو' }),
+        crunch(),
+        ex('woodchop', 'تبرزنی سیمکش از بالا به پایین', 'میان‌تنه', { min: 20, max: 30, rest: 30, tempo: '', sec: 'core', rirText: '3 تا 5 تکرار مانده به ناتوانی', note: 'تکرار برای هر طرف' }),
+        deadbug(), birddog(), childpose()
       ] },
-      { id: 'tue', title: 'سه‌شنبه', focus: 'سرشانه، بازو، میان‌تنه', weekday: 2, items: [
-        treadmill(), rotator(),
-        ex('shoulderpress', 'پرس سرشانه دستگاه', 'سرشانه', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-0', ref: '60 کیلو' }),
+      { id: 'f1a', title: 'سه‌شنبه', place: 'طبقه اول', focus: 'پشت، پشت پا، ساق، هوازی', weekday: 2, items: [
+        treadmill(),
+        ex('latwide', 'لت سیمکش دست باز', 'پشت', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-0', ref: '50 کیلو' }),
+        ex('rowclose', 'قایقی دستگاه H دست جمع موازی', 'پشت', { rest: 120, rir: '3-2-0' }),
+        ex('legcurl', 'پشت پا دستگاه نشسته', 'پا', { sets: 4, warm: 1, rir: '6-3-2-0', note: 'هر سه ست اصلی با یک وزنه' }),
+        ex('abductor', 'هیپ ابداکتور دستگاه', 'پا', { rir: '3-2-0' }),
+        ex('calfpress', 'ساق پا با دستگاه پرس پا', 'ساق', { sets: 4, warm: 1, rir: '6-3-0-0', tempo: '2:1:1:0', note: '1 ثانیه مکث پایین و دامنه کامل. اگر از 15 تکرار رد شد وزنه را بالا ببر' }),
+        backext(), deadbug(), birddog(),
+        zone2after(900, 1200, 'تردمیل شیب‌دار یا دوچرخه، همین طبقه. ضربان 120 تا 135'),
+        butterfly()
+      ] },
+      { id: 'f2b', title: 'پنجشنبه', place: 'طبقه دوم', focus: 'سرشانه، سینه، بازو، شکم', weekday: 4, items: [
+        rotator(),
+        ex('shoulderpress', 'پرس سرشانه دستگاه', 'سرشانه', { sets: 5, warm: 2, rest: 120, rir: '6-6-3-2-0', ref: '60 کیلو', note: 'ست اول خیلی سبک، به‌جای تردمیل' }),
+        ex('chestpress', 'پرس سینه دستگاه', 'سینه', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-0', ref: '35 هر طرف' }),
         ex('cablelateral', 'نشر جانب سیمکش از جلوی بدن', 'سرشانه', { rir: '3-2-0', ref: '10 کیلو' }),
         ex('dblateral', 'نشر جانب دمبل نشسته', 'سرشانه', { rir: '3-2-0', ref: '20 پوند' }),
-        ex('preacher', 'جلو بازو لاری دستگاه', 'جلو بازو', { sets: 4, warm: 1, rir: '6-3-2-0', ref: '40 کیلو' }),
+        ex('revcablefly', 'فلای معکوس سیمکش تک‌دست', 'سرشانه', { rir: '3-2-0', ref: '5' }),
+        ex('yraise', 'نشر Y دمر روی میز بالاسینه', 'سرشانه', { sets: 2, min: 10, rir: '2-0', ref: '10', note: 'با دمبل' }),
         ex('ohtriceps', 'پشت بازو سیمکش تک‌دست بالای سر', 'پشت بازو', { sets: 4, warm: 1, rir: '6-3-2-0', ref: '10 کیلو', note: 'هر دست' }),
         ex('hammercable', 'جلو بازو چکشی سیمکش تک‌دست', 'جلو بازو', { rir: '3-2-0', ref: '10 کیلو', note: 'ایستاده، دست عقب‌تر از بدن' }),
-        ex('pushdown', 'پشت بازو سیمکش با میله', 'پشت بازو', { rir: '3-2-0', ref: '40 کیلو' }),
-        deadbug(), birddog(), sideplank(), childpose()
+        sideplank(), deadbug(), birddog(), childpose()
       ] },
-      { id: 'wed', title: 'چهارشنبه', focus: 'هوازی', weekday: 3, items: [zone2()] },
-      { id: 'thu', title: 'پنجشنبه', focus: 'پا', weekday: 4, items: [
-        ex('bike', 'دوچرخه', 'گرم کردن', { type: 'time', sets: 1, min: 300, max: 300, rest: 0, tempo: '', sec: 'warm', note: 'سرعت متوسط' }),
+      { id: 'f1b', title: 'جمعه', place: 'طبقه اول', focus: 'پا، پشت، هوازی', weekday: 5, items: [
+        bike(),
         ex('legcurlwarm', 'پشت پا دستگاه نشسته (سبک)', 'گرم کردن', { sets: 2, min: 15, max: 15, rest: 60, sec: 'warm', note: 'اگر نشسته نبود، خوابیده' }),
-        ex('legpress', 'پرس پا دستگاه', 'پا', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-2', ref: '50 کیلو', note: 'پاها کمی جمع‌تر از عرض شانه' }),
-        ex('legcurl', 'پشت پا دستگاه نشسته', 'پا', { rir: '3-2-0' }),
-        ex('legext', 'جلو پا دستگاه', 'پا', { rir: '3-2-2' }),
-        ex('abductor', 'هیپ ابداکتور دستگاه', 'پا', { rir: '3-2-0' }),
-        ex('stepup', 'استپ‌آپ دمبل', 'پا', { sets: 2, rest: 120, rir: '3-2', note: 'باکس کوتاه 20 تا 30 سانتی، تکرار برای هر پا' }),
-        ex('wallsit', 'Wall Sit 45 درجه', 'پا', { type: 'time', sets: 2, min: 30, max: 30, rest: 60, tempo: '', note: 'هر هفته رکورد را بالا ببر' }),
-        ex('calfpress', 'ساق پا با دستگاه پرس پا', 'ساق', { sets: 4, warm: 1, rir: '6-3-0-0', tempo: '2:1:1:0', note: '1 ثانیه مکث پایین' }),
-        deadbug(), birddog(),
-        ex('woodchop', 'تبرزنی سیمکش از بالا به پایین', 'میان‌تنه', { min: 20, max: 30, rest: 30, tempo: '', sec: 'core', rirText: '3 تا 5 تکرار مانده به ناتوانی', note: 'تکرار برای هر طرف' }),
-        sideplank(),
-        ex('butterflystretch', 'Butterfly Stretch', 'سرد کردن', { type: 'time', sets: 3, min: 20, max: 20, rest: 10, tempo: '', sec: 'cool', note: 'شدت متوسط' })
-      ] },
-      { id: 'fri', title: 'جمعه', focus: 'سینه، سرشانه، پشت، میان‌تنه', weekday: 5, items: [
-        treadmill(), rotator(),
-        ex('chestpress', 'پرس سینه دستگاه', 'سینه', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-0', ref: '35 هر طرف' }),
+        ex('legpress', 'پرس پا دستگاه', 'پا', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-2', ref: '50 کیلو', note: 'پاها کمی جمع‌تر از عرض شانه. هر سه ست اصلی با یک وزنه' }),
+        ex('legext', 'جلو پا دستگاه', 'پا', { rir: '3-2-2', note: 'هر سه ست با یک وزنه' }),
+        ex('legcurl', 'پشت پا دستگاه نشسته', 'پا', { rir: '3-2-0', note: 'هر سه ست با یک وزنه' }),
+        ex('stepup', 'استپ‌آپ', 'پا', { sets: 2, rest: 120, rir: '3-2', note: 'باکس کوتاه 20 تا 30 سانتی، تکرار برای هر پا. با دمبل یا صفحه' }),
         ex('latclose', 'لت سیمکش دست جمع موازی', 'پشت', { sets: 4, warm: 1, rest: 120, rir: '6-3-2-0', ref: '40 کیلو' }),
-        ex('cablefly', 'قفسه سینه سیمکش ایستاده', 'سینه', { rir: '3-2-0', ref: '25 کیلو' }),
         ex('rowwide', 'قایقی دستگاه H دست باز', 'پشت', { rest: 120, rir: '3-2-0' }),
-        ex('revcablefly', 'فلای معکوس سیمکش تک‌دست', 'سرشانه', { rir: '3-2-0', ref: '5' }),
-        ex('machinelateral', 'نشر جانب دستگاه', 'سرشانه', { sets: 2, rir: '2-0', ref: '40 کیلو' }),
-        ex('yraise', 'نشر Y دمر روی میز بالاسینه', 'سرشانه', { sets: 2, rir: '2-0', ref: '10', note: 'با دمبل' }),
-        backext(), deadbug(), birddog(), crunch(), childpose()
+        backext(), deadbug(), birddog(),
+        zone2after(900, 900, 'همین طبقه. اگر وقت نبود رد کن و یک روز دیگر بزن'),
+        butterfly()
       ] },
-      { id: 'sat', title: 'شنبه', focus: 'هوازی', weekday: 6, items: [zone2()] }
+      { id: 'cardio', title: 'هوازی جدا', place: 'طبقه اول', focus: 'زون 2، هر روزی که وقت داشتی', weekday: -1, items: [zone2()] }
     ]
   };
 
@@ -531,7 +537,14 @@ function save(k, v) { mem[k] = v; try { localStorage.setItem('zarin.' + k, JSON.
 function del(k) { delete mem[k]; try { localStorage.removeItem('zarin.' + k); } catch (e) {} }
 
 var program = load('program', null);
+var programUpdated = false;
 if (!program || !program.days) program = clone(D.program);
+else if ((program.v || 1) < D.program.v) {
+  var builtIn = { mon: 1, tue: 1, wed: 1, thu: 1, fri: 1, sat: 1, f2a: 1, f1a: 1, f2b: 1, f1b: 1, cardio: 1 };
+  var own = program.days.filter(function (d) { return !builtIn[d.id]; });
+  program = clone(D.program); program.days = program.days.concat(own); programUpdated = true;
+  try { localStorage.setItem('zarin.program', JSON.stringify(program)); } catch (e) {}
+}
 var sessions = load('sessions', []);
 var body = load('body', []);
 var settings = load('settings', {});
@@ -704,7 +717,7 @@ function head(title, sub, backAct, right) {
 }
 function dayRow(d, today) {
   var last = null; sessions.forEach(function (s) { if (s.dayId === d.id && (!last || s.date > last)) last = s.date; });
-  return '<button class="row" data-act="openDay" data-arg="' + d.id + '"><span class="row-m"><b>' + esc(d.title) + (today ? '<i class="chip">امروز</i>' : '') + '</b><small>' + esc(d.focus) + '</small></span>' +
+  return '<button class="row" data-act="openDay" data-arg="' + d.id + '"><span class="row-m"><b>' + esc(d.title) + (today ? '<i class="chip">امروز</i>' : '') + '</b><small>' + esc((d.place ? d.place + '، ' : '') + d.focus) + '</small></span>' +
     '<span class="row-s num">' + (last ? 'آخرین بار ' + fd(last) : d.items.length + ' حرکت') + '</span>' + ic('fwd', 'chev') + '</button>';
 }
 function vHome() {
@@ -721,7 +734,7 @@ function vHome() {
     h += '<section class="today live"><p class="k">تمرین نیمه‌تمام</p><h2>' + esc(active.title) + '</h2><p class="s">' + esc(active.focus || '') + '</p><button class="btn gold big" data-act="resume">ادامه تمرین</button></section>';
   } else if (todays.length) {
     var t = todays[0], doneToday = sessions.some(function (s) { return s.date === today && s.dayId === t.id; });
-    h += '<section class="today"><p class="k">برنامه امروز</p><h2>' + esc(t.focus) + '</h2><p class="s num">' + t.items.length + ' حرکت، حدود ' + estMin(t) + ' دقیقه</p>' +
+    h += '<section class="today"><p class="k">برنامه امروز</p><h2>' + esc(t.focus) + '</h2><p class="s num">' + (t.place ? esc(t.place) + '، ' : '') + t.items.length + ' حرکت، حدود ' + estMin(t) + ' دقیقه</p>' +
       (doneToday ? '<p class="okline">' + ic('check') + 'تمرین امروز ثبت شده</p><button class="btn line big" data-act="start" data-arg="' + t.id + '">دوباره شروع کن</button>'
         : '<button class="btn gold big" data-act="start" data-arg="' + t.id + '">شروع تمرین</button>') + '</section>';
   } else {
@@ -731,11 +744,11 @@ function vHome() {
     '<button class="row add" data-act="addDay">' + ic('plus') + '<span class="row-m"><b>تمرین جدید</b><small>یک روز یا کار اضافه با حرکت‌های خودت</small></span></button></div>';
   return h;
 }
-var SEC = { warm: 'گرم کردن', main: 'تمرین اصلی', core: 'میان‌تنه و کمر', cool: 'سرد کردن' };
+var SEC = { warm: 'گرم کردن', main: 'تمرین اصلی', core: 'میان‌تنه و کمر', cardio: 'هوازی', cool: 'سرد کردن' };
 function vDay() {
   var d = dayById(ui.dayId); if (!d) { ui.dayId = null; return vHome(); }
   var h = head(d.title, esc(d.focus), 'home', '<button class="hd-a" data-act="editDay" data-arg="' + d.id + '">ویرایش</button>');
-  h += '<p class="meta num">' + d.items.length + ' حرکت، حدود ' + estMin(d) + ' دقیقه</p>';
+  h += '<p class="meta num">' + (d.place ? esc(d.place) + '، ' : '') + d.items.length + ' حرکت، حدود ' + estMin(d) + ' دقیقه</p>';
   h += '<button class="btn gold big" data-act="start" data-arg="' + d.id + '">' + (active && active.dayId === d.id ? 'ادامه تمرین' : 'شروع تمرین') + '</button>';
   var cur = null;
   d.items.forEach(function (ex) {
@@ -872,7 +885,7 @@ function vSettings() {
   h += '<h3 class="sec">داده‌ها</h3><p class="hint">همه چیز فقط روی همین مرورگر ذخیره می‌شود' + (storageOk ? '' : ' (الان ذخیره‌سازی در دسترس نیست و داده‌ها با بستن صفحه پاک می‌شوند)') + '. هر چند وقت یک بار پشتیبان بگیر.</p>' +
     '<div class="acts"><button class="btn line" data-act="backup">' + ic('dl') + 'دانلود پشتیبان</button><label class="btn line">' + ic('up') + 'بازیابی<input type="file" accept=".json,application/json" data-in="restore" hidden></label></div>' +
     '<button class="btn ghost danger-t" data-act="wipe">پاک کردن همه داده‌ها</button>';
-  h += '<p class="foot num">DAD BUD، نسخه 1.1</p>';
+  h += '<p class="foot num">DAD BUD، نسخه 1.2</p>';
   return h;
 }
 function vEditDay() {
@@ -1250,6 +1263,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 $('#tabs').innerHTML = [['train', 'تمرین'], ['rec', 'رکوردها'], ['rep', 'گزارش'], ['food', 'تغذیه'], ['set', 'تنظیمات']].map(function (t) { return '<button data-act="tab" data-arg="' + t[0] + '">' + ic(t[0]) + '<span>' + t[1] + '</span></button>'; }).join('');
 render();
+if (programUpdated) toast('برنامه جدید بر اساس طبقه‌های باشگاه جایگزین شد', true);
 if (active && active.rest && active.rest.fired) { active.rest = null; saveActive(); }
 if (navigator.storage && navigator.storage.persist) { try { var pp = navigator.storage.persist(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('sw.js').then(function (r) { swReg = r; }).catch(function () {}); }
