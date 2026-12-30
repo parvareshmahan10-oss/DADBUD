@@ -1,5 +1,5 @@
 /* DAD BUD offline cache. Bump CACHE when you upload a new index.html and want old copies dropped at once. */
-const CACHE = 'dadbud-v3';
+const CACHE = 'dadbud-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png'];
 
 self.addEventListener('install', (e) => {

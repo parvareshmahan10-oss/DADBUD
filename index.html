@@ -148,6 +148,8 @@ ul{list-style:none}
 .sess li,.meal li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--hair);font-size:13.5px}
 .sess li span{color:var(--mut);flex:1;min-width:0}
 .sess li b{font-weight:600;text-align:end;max-width:58%}
+.sess .btn.sm{display:inline-flex;width:auto;min-height:40px;padding:6px 14px;margin-top:12px;font-size:13.5px;font-weight:600;border-color:var(--line);border-radius:10px}
+.sess .btn.sm .ic{width:17px;height:17px}
 .chart{width:100%;height:auto;display:block;margin-top:8px}
 .chart .ax{stroke:var(--hair);stroke-width:1}
 .chart .ln{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round}
@@ -815,14 +817,15 @@ function vRecEx() {
 }
 
 /* ================= views: report ================= */
+/* from === to gives the report of a single day: same lines, with the day named once at the top */
 function reportText(from, to) {
-  var ss = sessionsIn(from, to), L = [], tot = { sets: 0, vol: 0, cardio: 0, prs: [] };
+  var one = from === to, ss = sessionsIn(from, to), L = [], tot = { sets: 0, vol: 0, cardio: 0, prs: [] };
   ss.forEach(function (s) { var st = sStats(s); tot.sets += st.sets; tot.vol += st.vol; tot.cardio += st.cardio; st.prs.forEach(function (p) { tot.prs.push(p); }); });
-  L.push('گزارش تمرین DAD BUD'); L.push('بازه: ' + fd(from) + ' تا ' + fd(to));
-  L.push('جلسه‌ها: ' + ss.length + ' | ست اصلی: ' + tot.sets + ' | حجم: ' + Math.round(tot.vol) + ' کیلو | هوازی: ' + Math.round(tot.cardio / 60) + ' دقیقه');
+  L.push('گزارش تمرین DAD BUD'); L.push(one ? 'روز: ' + WD[parseYmd(from).getDay()] + ' ' + fd(from) : 'بازه: ' + fd(from) + ' تا ' + fd(to));
+  L.push((one && ss.length < 2 ? '' : 'جلسه‌ها: ' + ss.length + ' | ') + 'ست اصلی: ' + tot.sets + ' | حجم: ' + Math.round(tot.vol) + ' کیلو | هوازی: ' + Math.round(tot.cardio / 60) + ' دقیقه');
   L.push('');
   ss.forEach(function (s) {
-    L.push('== ' + WD[parseYmd(s.date).getDay()] + ' ' + fd(s.date) + ' | ' + s.title + (s.focus ? ' (' + s.focus + ')' : '') + ' | ' + Math.round(s.dur / 60) + ' دقیقه' + (s.complete ? '' : ' | ناتمام') + ' ==');
+    L.push('== ' + (one ? '' : WD[parseYmd(s.date).getDay()] + ' ' + fd(s.date) + ' | ') + s.title + (s.focus ? ' (' + s.focus + ')' : '') + ' | ' + Math.round(s.dur / 60) + ' دقیقه' + (s.complete ? '' : ' | ناتمام') + ' ==');
     s.entries.forEach(function (e) {
       if (!e.sets.length) { L.push('- ' + e.name + ': انجام نشد'); return; }
       L.push('- ' + e.name + ': ' + e.sets.map(function (x) { return setText(e.type, x) + (x.warm ? ' (گرم)' : '') + (x.pr ? ' *رکورد' : ''); }).join(' | ') +
@@ -830,7 +833,7 @@ function reportText(from, to) {
     });
     L.push('');
   });
-  if (!ss.length) { L.push('در این بازه تمرینی ثبت نشده.'); L.push(''); }
+  if (!ss.length) { L.push(one ? 'در این روز تمرینی ثبت نشده.' : 'در این بازه تمرینی ثبت نشده.'); L.push(''); }
   var bb = body.filter(function (b) { return b.date >= from && b.date <= to; });
   if (bb.length) { L.push('بدن:'); bb.forEach(function (b) { L.push('- ' + fd(b.date) + ': ' + (b.w != null ? 'وزن ' + fw(b.w) + ' کیلو ' : '') + (b.waist != null ? 'دور کمر ' + fw(b.waist) + ' سانت' : '')); }); L.push(''); }
   if (tot.prs.length) { L.push('رکوردهای جدید:'); tot.prs.forEach(function (p) { L.push('- ' + p.name + ': ' + prText(p.pr)); }); }
@@ -851,7 +854,7 @@ function vReport() {
       if (e.sec === 'warm' || e.sec === 'cool') return;
       h += '<li><span>' + esc(e.name) + '</span><b class="num">' + (e.sets.length ? esc(e.sets.filter(function (x) { return !x.warm; }).map(function (x) { return setText(e.type, x) + (x.pr ? ' ★' : ''); }).join('، ') || 'فقط گرم‌کردنی') : 'انجام نشد') + '</b></li>';
     });
-    h += '</ul></article>';
+    h += '</ul><button class="btn line sm" data-act="copyDay" data-arg="' + s.date + '">' + ic('copy') + 'کپی گزارش این روز</button></article>';
   });
   return h;
 }
@@ -885,7 +888,7 @@ function vSettings() {
   h += '<h3 class="sec">داده‌ها</h3><p class="hint">همه چیز فقط روی همین مرورگر ذخیره می‌شود' + (storageOk ? '' : ' (الان ذخیره‌سازی در دسترس نیست و داده‌ها با بستن صفحه پاک می‌شوند)') + '. هر چند وقت یک بار پشتیبان بگیر.</p>' +
     '<div class="acts"><button class="btn line" data-act="backup">' + ic('dl') + 'دانلود پشتیبان</button><label class="btn line">' + ic('up') + 'بازیابی<input type="file" accept=".json,application/json" data-in="restore" hidden></label></div>' +
     '<button class="btn ghost danger-t" data-act="wipe">پاک کردن همه داده‌ها</button>';
-  h += '<p class="foot num">DAD BUD، نسخه 1.2</p>';
+  h += '<p class="foot num">DAD BUD، نسخه 1.3</p>';
   return h;
 }
 function vEditDay() {
@@ -1074,7 +1077,7 @@ function showFinish(s) {
     '<div class="stats"><div><b class="num">' + Math.round(s.dur / 60) + '</b><span>دقیقه</span></div>' + (st.cardio ? '<div><b class="num">' + Math.round(st.cardio / 60) + '</b><span>هوازی، دقیقه</span></div>' : '<div><b class="num">' + st.sets + '</b><span>ست اصلی</span></div><div><b class="num">' + Math.round(st.vol).toLocaleString('en-US') + '</b><span>حجم، کیلو</span></div>') + '<div><b class="num">' + st.prs.length + '</b><span>رکورد جدید</span></div></div>';
   if (st.prs.length) h += '<ul class="fin-pr">' + st.prs.map(function (p) { return '<li>' + ic('star') + '<span><b>' + esc(p.name) + '</b><small class="num">' + esc(prText(p.pr)) + '</small></span></li>'; }).join('') + '</ul>';
   if (st.skipped) h += '<p class="fin-s num">' + st.skipped + ' حرکت انجام نشد.</p>';
-  h += '<p class="fin-w num">جلسه ' + cnt + ' از ' + plan + ' این هفته</p><div class="fin-b"><button class="btn gold big" data-act="finClose">بستن</button><button class="btn ghost" data-act="finReport">دیدن گزارش هفته</button></div></div>';
+  h += '<p class="fin-w num">جلسه ' + cnt + ' از ' + plan + ' این هفته</p><div class="fin-b"><button class="btn gold big" data-act="finClose">بستن</button><button class="btn line" data-act="copyDay" data-arg="' + s.date + '">' + ic('copy') + (s.date === ymd() ? 'کپی گزارش امروز' : 'کپی گزارش این روز') + '</button><button class="btn ghost" data-act="finReport">دیدن گزارش هفته</button></div></div>';
   el.innerHTML = h; el.hidden = false; document.body.classList.add('lock'); playFanfare(); buzz([80, 60, 80, 60, 200]); confetti();
 }
 function playFanfare() { if (!settings.sound || !actx) return; if (actx.state === 'suspended') actx.resume(); [[523, 0], [659, .13], [784, .26], [1047, .42]].forEach(function (t) { tone(t[0], t[1], t[0] === 1047 ? .6 : .16); }); }
@@ -1095,11 +1098,16 @@ function download(name, text, type) {
   var blob = new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
 }
-function copyText(t) {
-  var done = function () { toast('کپی شد'); };
+function copyText(t, msg) {
+  var done = function () { toast(msg || 'کپی شد'); };
   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done).catch(function () { fallbackCopy(t, done); }); } else fallbackCopy(t, done);
 }
-function fallbackCopy(t, done) { var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('کپی نشد'); } ta.remove(); }
+/* older browsers: copy through a hidden field. 16px so iOS does not zoom; the result of execCommand says whether it worked */
+function fallbackCopy(t, done) {
+  var ta = document.createElement('textarea'), ok = false; ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta); ta.select(); try { ta.setSelectionRange(0, t.length); ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); if (ok) done(); else toast('کپی نشد. از دکمه دانلود گزارش استفاده کن');
+}
 
 /* ================= actions ================= */
 var ACT = {
@@ -1172,7 +1180,8 @@ var ACT = {
   /* report */
   week: function (a) { ui.week = Math.min(0, ui.week + (+a)); render(); },
   dlReport: function () { var wk = weekRange(ui.week); download('dadbud-report-' + wk.from + '.txt', reportText(wk.from, wk.to)); toast('گزارش دانلود شد'); },
-  copyReport: function () { var wk = weekRange(ui.week); copyText(reportText(wk.from, wk.to)); },
+  copyReport: function () { var wk = weekRange(ui.week); copyText(reportText(wk.from, wk.to), 'گزارش هفته کپی شد'); },
+  copyDay: function (a) { copyText(reportText(a, a), 'گزارش روز کپی شد'); },
   shareReport: function () {
     var wk = weekRange(ui.week), txt = reportText(wk.from, wk.to), name = 'dadbud-report-' + wk.from + '.txt';
     try { var f = new File([txt], name, { type: 'text/plain' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'گزارش تمرین' }).catch(function () {}); return; } } catch (e) {}
